@@ -524,7 +524,7 @@ def pd_correction(A, target_eps=1e-10):
     A = 0.5 * (A + A.T) # Forces the matrix to be perfectly symmetric by averaging it with its transpose
 
     # Higham nearest-PSD
-    A_psd, converged, iters, rel_change = higham_nearest_psd(A, max_iters=args.max_iters, tol=args.tol) # Applies Higham's algorithm to find the nearest positive semi-definite (PSD) matrix
+    A_psd, converged, iters, rel_change = higham_nearest_psd(A, max_iters=100, tol=1e-9) # Applies Higham's algorithm to find the nearest positive semi-definite (PSD) matrix
     w_psd, _ = eig_sym(A_psd) # Computes eigenvalues of the corrected PSD matrix
     min_psd = float(w_psd.min()) # Gets the minimum eigenvalue (should be ≥ 0)
 
