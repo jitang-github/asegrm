@@ -7,7 +7,7 @@ import numpy as np
 
 setup(
     name="asegrm",
-    version="0.1",
+    version="1.2",
     author="Ji Tang",
     author_email="jitang@usc.edu",
     description="Ancestry-specific Genetic Relationship Matrix",
