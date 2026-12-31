@@ -60,6 +60,8 @@ If the three parameters *--leaf_ids*, *--local_ancetry*, and *--target_ancestry*
 
 - .trees.target_ancestry.asegrm.npy and .trees.target_ancestry.asegrm.mu.npy: Intermediate files used when running the *merge* step to generate the final ancestry-specific GRM.
 
+- .trees.target_ancestry.asegrm.overlap.npz: Intermediate file used by the *--filter_low_overlap* option of the *merge* step.
+
 - .trees.target_ancestry.asegrm.log: Log file
 
 - .trees.lac.npy: Ancestry info for the leaves in the trees. This file just needs to be generated once when running asegrm multiple times, each with a different target ancestry.
@@ -75,13 +77,17 @@ Otherwise, asegrm will output files with the following suffixs:
 
 ### Running *merge* step
 ~~~
-asegrm merge [-h] output_path
+asegrm merge [-h] [--ancestry_specific ANCESTRY_SPECIFIC] [--filter_low_overlap] [--overlap_cutoff OVERLAP_CUTOFF] output_path
 ~~~
 #### Required arguments
 - output_path: The path indexed by the --output_path when running the *compute* step. 
 
 #### Optional arguments
 - --ancestry_specific: Whether the merge is for ancestry-specific outputs, default True. Set to False when estimating ancestry-unaware GRMs.
+
+- --filter_low_overlap: Filter out the individuals who share too little target-ancestry genome with others, default off. The relatedness between two individuals is estimated only from the genomic regions where both carry the target ancestry. When these regions are very limited, the estimate might be unreliable and might produce misleading patterns in downstream analyses like PCA and UMAP. With this option, asegrm repeatedly removes the individual involved in the most low-overlap pairs until every remaining pair passes the cutoff, and reports how many individuals are removed. Only available for ancestry-specific GRMs. The *compute* outputs generated before this option was introduced lack the .overlap.npz files, please rerun the *compute* step to use it.
+
+- --overlap_cutoff: The minimum proportion of the genome over which each pair of individuals should both carry the target ancestry, default 0.001 (0.1%). Only used with --filter_low_overlap. Most users don't need to change it. For unrelated individuals, the overlap is about the product of their target-ancestry proportions, so the default mainly removes the individuals with less than ~3% target ancestry. The cutoff is included in the names of the filtered outputs, so the outputs of different cutoffs don't overwrite each other.
 
 #### Output
 Under the output path, asegrm outputs:
@@ -92,6 +98,13 @@ Under the output path, asegrm outputs:
 - merged.target_ancestry.asegrm.haploid.npy: The final ancestry-specific GRM in haploid mode
 
 - merged.target_ancestry.asegrm.log: Log file
+
+(when using --filter_low_overlap, with CUTOFF being the value of --overlap_cutoff, e.g. filtered0.001)
+- merged.target_ancestry.asegrm.filteredCUTOFF.diploid.npy, merged.target_ancestry.asegrm.filteredCUTOFF.haploid.npy, and merged.target_ancestry.asegrm.filteredCUTOFF.log: Same as above, but with the low-overlap individuals removed
+
+- merged.target_ancestry.asegrm.filteredCUTOFF.kept_ids.txt: IDs of the kept individuals, in the same order as the rows of the diploid GRM
+
+- merged.target_ancestry.asegrm.filteredCUTOFF.removed_ids.txt: IDs of the removed individuals
 
 (when estimating ancestry-unware GRMs)
 - merged.egrm.diploid.npy: The final ancestry-unaware GRM in diploid mode 
